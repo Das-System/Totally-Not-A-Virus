@@ -5,9 +5,9 @@ services:
       dockerfile: .devcontainer/Dockerfile
 
     volumes:
-    - ../:/workspaces:cached
-    - /workspaces/node_modules
-    - ../php_root:/var/www/html
+      - ../:/workspaces:cached
+      - /workspaces/node_modules
+      - ../php_root:/var/www/html
 
     working_dir: /workspaces/
 
@@ -19,7 +19,8 @@ services:
     image: mariadb:10.4
     restart: unless-stopped
     volumes:
-      - /src/backend/totally_Not_a.db:/var/lib/mysql
+      # MariaDB stores a data directory; use the named volume instead of a .db file.
+      - mariadb-data:/var/lib/mysql
     env_file:
       - ../.env
 
@@ -27,7 +28,7 @@ services:
       - backend
 
 volumes:
-  mariadb-data:
+  mariadb-data: {}
 
 networks:
-  backend:
+  backend: {}
