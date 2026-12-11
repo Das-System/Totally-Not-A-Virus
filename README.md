@@ -15,7 +15,6 @@ npm run check
 The PHP application is served from `php_root/`. TypeScript entity code is located
 in `src/backend/entities/`; Jest tests are located in `testing/`.
 
-
 ## Quality checks
 
 Run the complete local quality suite with:
