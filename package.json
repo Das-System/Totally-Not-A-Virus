@@ -17,12 +17,13 @@
     "db:seed": "npm run build && node --env-file=.env dist/backend/database/cli.js seed",
     "db:revert": "npm run build && node --env-file=.env dist/backend/database/cli.js revert",
     "lint": "eslint . --max-warnings 0",
+    "lint:php": "php -l php_root/index.php",
     "lint:markdown": "markdownlint-cli2",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input --max-warnings 0",
     "spellcheck": "cspell --dot --no-progress",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run lint:markdown && npm run lint:css && npm run spellcheck && npm run format:check && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run lint:php && npm run lint:markdown && npm run lint:css && npm run spellcheck && npm run format:check && npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@cspell/dict-de-de": "^4.1.3",
@@ -48,3 +49,4 @@
     "vue": "^3.5.44"
   }
 }
+
