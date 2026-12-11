@@ -1,24 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <link rel="stylesheet" href="styles.css">
+    <title><?= "TotallyNotAVirus" ?></title>
 </head>
 
-<body>
-    <div id="app">{{ message }}</div>
-
-    <script type="module">
-        import { createApp, ref } from './node_modules/vue/dist/vue.esm-browser.js'
-        createApp({
-            setup() {
-                const message = ref("Hello Vue")
-                return { message }
-            }
-        }).mount('#app')
-    </script>
+<body class="app-shell">
+    test
 </body>
 
 </html>
