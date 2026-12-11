@@ -18,12 +18,13 @@ services:
   db:
     image: mariadb:10.4
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:3307:3306"
     volumes:
       # MariaDB stores a data directory; use the named volume instead of a .db file.
       - mariadb-data:/var/lib/mysql
     env_file:
       - ../.env
-
     networks:
       - backend
 

@@ -2,6 +2,13 @@
 
 Use MariaDB and TypeORM to store and access game data from TypeScript.
 
+Set `DB_HOST=db` for connections from the devcontainer, or `DB_HOST=127.0.0.1`
+and `DB_PORT=3307` for connections from the host. The Compose service publishes
+container port 3306 as host port 3307 on the loopback interface. Use
+`MYSQL_DATABASE`, `MYSQL_USER`, and
+`MYSQL_PASSWORD` for the MariaDB 10.4 container and application credentials,
+and set `MYSQL_ROOT_PASSWORD` for the root account.
+
 ## Database commands
 
 Run npm commands from the repository root. Database commands build the project

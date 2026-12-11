@@ -2,7 +2,8 @@
   "name": "PHP & MariaDB",
   "dockerComposeFile": "docker-compose.yml",
   "service": "apache",
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "workspaceFolder": "/workspaces",
+  "postCreateCommand": "npm ci",
   "forwardPorts": [3306],
   "features": {
     "ghcr.io/devcontainers-extra/features/vue-cli:2": {}
