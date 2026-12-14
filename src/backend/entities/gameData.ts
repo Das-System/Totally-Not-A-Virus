@@ -8,5 +8,18 @@ export const ATTRIBUTES: Record<AttributeName, AttributesData> = {
     luck: { description: "attribute.luck.description", value: 0 }
 };
 
-// Provisional cumulative experience thresholds for levels 2, 3 and 4.
-export const LEVEL_THRESHOLDS: readonly number[] = [100, 200, 300];
+export const MAX_LEVEL = 99;
+
+/** Generate cumulative thresholds at twice the speed of Old School RuneScape. */
+function createLevelThresholds(): readonly number[] {
+    const THRESHOLDS: number[] = [];
+    let points = 0;
+    for (let level = 1; level < MAX_LEVEL; level += 1) {
+        points += Math.floor(level + 300 * 2 ** (level / 7));
+        THRESHOLDS.push(Math.floor(points / 8));
+    }
+    return Object.freeze(THRESHOLDS);
+}
+
+// Entry XP for levels 2 through 99; level 1 starts at zero XP.
+export const LEVEL_THRESHOLDS: readonly number[] = createLevelThresholds();
