@@ -8,6 +8,7 @@ import {
     MeleeEnemy,
     RangedEnemy
 } from "../src/backend/entities/Character.ts";
+import { LEVEL_THRESHOLDS } from "../src/backend/entities/gameData.ts";
 
 test("Spielklassen, Gegner und spätere Spezialisierungen nutzen die Hierarchie", () => {
     class TestSpecialization extends Mage {}
@@ -64,15 +65,17 @@ test("Ressourcen beachten ihre Grenzen und HP bestimmen den Todeszustand", () =>
 
 test("Gesamterfahrung berücksichtigt Grenzen und mehrere Levelaufstiege", () => {
     const PLAYER = new Warrior();
-    PLAYER.addExperience(99);
+    PLAYER.addExperience(40);
     expect(PLAYER.getLevel()).toBe(1);
     PLAYER.addExperience(1);
     expect(PLAYER.getLevel()).toBe(2);
-    PLAYER.addExperience(200);
-    expect(PLAYER.getExperience()).toBe(300);
+    PLAYER.addExperience(109);
+    expect(PLAYER.getExperience()).toBe(150);
     expect(PLAYER.getLevel()).toBe(4);
+    PLAYER.addExperience(6517215 - 150);
+    expect(PLAYER.getLevel()).toBe(99);
     PLAYER.addExperience(1000);
-    expect(PLAYER.getLevel()).toBe(4);
+    expect(PLAYER.getLevel()).toBe(99);
     PLAYER.setExperience(0);
     expect(PLAYER.getLevel()).toBe(1);
     expect(() => PLAYER.addExperience(-1)).toThrow(RangeError);
@@ -81,6 +84,38 @@ test("Gesamterfahrung berücksichtigt Grenzen und mehrere Levelaufstiege", () =>
     PLAYER.setExperience(Number.MAX_SAFE_INTEGER);
     expect(() => PLAYER.addExperience(1)).toThrow(RangeError);
     expect(PLAYER.getExperience()).toBe(Number.MAX_SAFE_INTEGER);
+});
+
+test.each([
+    [1, 0],
+    [2, 41],
+    [3, 87],
+    [4, 138],
+    [10, 577],
+    [50, 50666],
+    [92, 3258626],
+    [99, 6517215]
+])("Level %i starts at %i cumulative XP", (level, experience) => {
+    const PLAYER = new Warrior();
+    PLAYER.setLevel(level);
+    expect(PLAYER.getExperience()).toBe(experience);
+    expect(PLAYER.getMaxLevel()).toBe(99);
+});
+
+test("Every threshold grants its level exactly and reports the next XP requirement", () => {
+    const PLAYER = new Mage();
+    expect(LEVEL_THRESHOLDS).toHaveLength(98);
+    for (const [INDEX, THRESHOLD] of LEVEL_THRESHOLDS.entries()) {
+        PLAYER.setExperience(THRESHOLD - 1);
+        expect(PLAYER.getLevel()).toBe(INDEX + 1);
+        expect(PLAYER.getExperienceToNextLevel()).toBe(1);
+        PLAYER.addExperience(1);
+        expect(PLAYER.getLevel()).toBe(INDEX + 2);
+        const NEXT_THRESHOLD = LEVEL_THRESHOLDS[INDEX + 1];
+        expect(PLAYER.getExperienceToNextLevel()).toBe(
+            NEXT_THRESHOLD === undefined ? null : NEXT_THRESHOLD - THRESHOLD
+        );
+    }
 });
 
 test("Leere Ausrüstungsslots und kopierte Sammlungen sind möglich", () => {
@@ -110,8 +145,8 @@ test("Direkte Leveländerungen halten Level und Erfahrung konsistent", () => {
     PLAYER.setExperience(150);
     PLAYER.setLevel(3);
     expect(PLAYER.getLevel()).toBe(3);
-    expect(PLAYER.getExperience()).toBe(200);
-    expect(PLAYER.getExperienceToNextLevel()).toBe(100);
+    expect(PLAYER.getExperience()).toBe(87);
+    expect(PLAYER.getExperienceToNextLevel()).toBe(51);
     PLAYER.setLevel(1);
     expect(PLAYER.getExperience()).toBe(0);
     expect(() => PLAYER.setLevel(PLAYER.getMaxLevel() + 1)).toThrow(RangeError);
@@ -122,11 +157,11 @@ test("Direkte Leveländerungen halten Level und Erfahrung konsistent", () => {
 
 test("LevelUp ergänzt die fehlenden XP und endet am konfigurierten Maximum", () => {
     const PLAYER = new Warrior();
-    PLAYER.setExperience(75);
-    expect(PLAYER.getExperienceToNextLevel()).toBe(25);
+    PLAYER.setExperience(30);
+    expect(PLAYER.getExperienceToNextLevel()).toBe(11);
     expect(PLAYER.levelUp()).toBe(true);
     expect(PLAYER.getLevel()).toBe(2);
-    expect(PLAYER.getExperience()).toBe(100);
+    expect(PLAYER.getExperience()).toBe(41);
     PLAYER.setLevel(PLAYER.getMaxLevel());
     PLAYER.addExperience(50);
     const EXPERIENCE = PLAYER.getExperience();

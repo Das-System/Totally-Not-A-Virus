@@ -119,9 +119,9 @@ const INVALID_SEEDS: {
     },
     {
         description: "unreachable skill levels",
-        message: "classSkills[0].requiredLevel: exceeds the configured maximum level 4",
+        message: "classSkills[0].requiredLevel: exceeds the configured maximum level 99",
         change: (data) => {
-            data.classSkills[0].requiredLevel = 5;
+            data.classSkills[0].requiredLevel = 100;
         }
     },
     {
@@ -142,7 +142,7 @@ const INVALID_SEEDS: {
         description: "decreasing experience thresholds",
         message: "levelThresholds[level=3].experience: must exceed the previous level threshold",
         change: (data) => {
-            data.levelThresholds[2].experience = 50;
+            data.levelThresholds[2].experience = 40;
         }
     },
     {

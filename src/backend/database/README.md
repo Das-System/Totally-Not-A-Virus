@@ -51,6 +51,41 @@ Derive player levels from cumulative experience. The seeds use the thresholds
 from `gameData.ts`; the game classes currently read that file directly.
 Names and descriptions contain locale keys. IDs are case-sensitive.
 
+## Level progression
+
+Players start at level 1 with zero XP and reach a maximum of level 99. The curve
+uses half the cumulative XP of [Old School RuneScape](https://oldschool.runescape.wiki/w/Experience),
+rounded down. For a target level `L`, sum the floored terms for `n = 1` through
+`L - 1`, then divide the total by eight and round down once:
+
+```text
+XP(L) = floor(sum(floor(n + 300 * 2^(n / 7))) / 8)
+```
+
+Keep the running sum unscaled; rounding each level's XP increment separately would
+produce a different curve. `MAX_LEVEL` in `gameData.ts` defines the current cap,
+and the generated thresholds are shared by player leveling and database seeds.
+
+| Level | Total XP  |
+| ----- | --------- |
+| 1     | 0         |
+| 2     | 41        |
+| 3     | 87        |
+| 4     | 138       |
+| 50    | 50,666    |
+| 92    | 3,258,626 |
+| 99    | 6,517,215 |
+
+Apply `npm run db:migrate` to replace existing database thresholds with this curve.
+The threshold migration also populates new databases; `npm run db:seed` alone does
+not update existing thresholds. Character XP stays unchanged, and levels are
+derived from the new thresholds. For example, 150 XP now gives level 4 rather than
+level 2. XP can continue accumulating beyond level 99 without raising the level.
+
+Reverting this migration restores the previous thresholds (levels 1 through 4 at
+0, 100, 200 and 300 XP) and preserves character XP. Migration values are a fixed
+snapshot; future curve changes require another migration.
+
 ## TypeScript access
 
 Load `.env` with Node's `--env-file=.env` option when starting the application.
