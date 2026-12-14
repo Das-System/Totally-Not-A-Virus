@@ -38,7 +38,7 @@ describe("MariaDB migrations and seeds", () => {
             throw new Error("integration tests require an empty test database");
         }
         ownsSchema = true;
-        expect(await dataSource.runMigrations()).toHaveLength(1);
+        expect(await dataSource.runMigrations()).toHaveLength(2);
         expect(await dataSource.runMigrations()).toHaveLength(0);
         await new DatabaseSeeder().run(dataSource);
     }, 30000);
@@ -218,10 +218,45 @@ describe("MariaDB migrations and seeds", () => {
         }
     });
 
-    test("The migration can be reverted and applied again", async () => {
+    test("Threshold migration and reversal preserve character progress and equipment", async () => {
+        const CHARACTERS = dataSource.getRepository(CHARACTER_SCHEMA);
+        const THRESHOLDS = dataSource.getRepository(LEVEL_THRESHOLD_SCHEMA);
+        await CHARACTERS.update("example-warrior", { experience: 150 });
+        const BEFORE = await CHARACTERS.find({ order: { id: "ASC" } });
+        const ITEMS = await dataSource
+            .getRepository(ITEM_INSTANCE_SCHEMA)
+            .find({ order: { id: "ASC" } });
+        try {
+            await dataSource.undoLastMigration();
+            expect(await dataSource.showMigrations()).toBe(true);
+            expect(await THRESHOLDS.find({ order: { level: "ASC" } })).toEqual([
+                { level: 1, experience: 0 },
+                { level: 2, experience: 100 },
+                { level: 3, experience: 200 },
+                { level: 4, experience: 300 }
+            ]);
+            expect(await CHARACTERS.find({ order: { id: "ASC" } })).toEqual(BEFORE);
+            expect(await dataSource.runMigrations()).toHaveLength(1);
+            expect(await THRESHOLDS.find({ order: { level: "ASC" } })).toEqual(
+                GAME_SEED.levelThresholds
+            );
+            expect(await CHARACTERS.find({ order: { id: "ASC" } })).toEqual(BEFORE);
+            expect(
+                await dataSource.getRepository(ITEM_INSTANCE_SCHEMA).find({ order: { id: "ASC" } })
+            ).toEqual(ITEMS);
+            await new DatabaseSeeder().run(dataSource);
+            expect(await CHARACTERS.find({ order: { id: "ASC" } })).toEqual(BEFORE);
+            expect(await THRESHOLDS.count()).toBe(99);
+        } finally {
+            await dataSource.runMigrations();
+            await CHARACTERS.update("example-warrior", { experience: 0 });
+        }
+    });
+
+    test("The initial schema can still be reverted and applied again", async () => {
         await dataSource.undoLastMigration();
-        expect(await dataSource.showMigrations()).toBe(true);
-        expect(await dataSource.runMigrations()).toHaveLength(1);
+        await dataSource.undoLastMigration();
+        expect(await dataSource.runMigrations()).toHaveLength(2);
         await new DatabaseSeeder().run(dataSource);
         expect(await dataSource.getRepository(CHARACTER_SCHEMA).count()).toBe(2);
     });

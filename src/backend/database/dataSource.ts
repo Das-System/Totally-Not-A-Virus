@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { DatabaseConfig } from "./DatabaseConfig.ts";
 import { InitialGameSchema1796342400000 } from "./migrations/InitialGameSchema1796342400000.ts";
+import { UpdateLevelThresholds1796947200000 } from "./migrations/UpdateLevelThresholds1796947200000.ts";
 import {
     CHARACTER_SCHEMA,
     CHARACTER_SKILL_SCHEMA,
@@ -52,6 +53,6 @@ export function createDatabaseDataSource(environment: NodeJS.ProcessEnv = proces
             ITEM_INSTANCE_SCHEMA
         ],
         // Register each schema version here in addition to the current entity schemas.
-        migrations: [InitialGameSchema1796342400000]
+        migrations: [InitialGameSchema1796342400000, UpdateLevelThresholds1796947200000]
     });
 }
