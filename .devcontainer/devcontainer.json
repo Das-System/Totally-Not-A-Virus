@@ -6,6 +6,7 @@
   "postCreateCommand": "npm ci",
   "forwardPorts": [3306],
   "features": {
-    "ghcr.io/devcontainers-extra/features/vue-cli:2": {}
+    "ghcr.io/devcontainers-extra/features/vue-cli:2": {},
+    "ghcr.io/devcontainers/features/go:1": {}
   }
 }
