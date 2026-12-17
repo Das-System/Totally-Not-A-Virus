@@ -1,5 +1,6 @@
-let playerInv
-let playerStats
+import type { UUID } from "crypto";
+
+let player
 let gameRound = 0
 let monsters: Array<monster>
 
@@ -9,18 +10,12 @@ export function startRound(round: number) {
     api_get(playerInv);
 }
 
-export function playerHit(damage: number) {
-    monsters[0].health = - damage;
-    battleLoop()
-}
-
-export function battleLoop() {
-    if (monsters.length > 0) {
-        monsters.forEach(monster => {
-            playerStats.health = - monster.damage
-        });
-    }
-    endRound();
+export function Combat(id: string, monstrID: UUID) {
+    let nextState = api_get(id, monstrID)
+    playMonsterAni(nextState.monsters)
+    monsters = nextState.monsters
+    playPlayerAni(nextState.player)
+    player = nextState.player
 }
 
 export function endRound() {
