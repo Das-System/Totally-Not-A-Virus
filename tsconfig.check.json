@@ -4,6 +4,13 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["src/**/*.ts", "testing/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "src/**/*.ts",
+    "testing/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/frontend/**"
+  ]
 }
