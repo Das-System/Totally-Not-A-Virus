@@ -8,7 +8,9 @@
 </head>
 
 <body class="app-shell">
-    test
+    <div id="app">
+    </div>
+    <script type="module" src="./dist/assets/main.js"></script>
 </body>
 
 </html>
