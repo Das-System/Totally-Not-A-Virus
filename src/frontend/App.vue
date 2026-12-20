@@ -33,11 +33,11 @@ import Header from './components/Header.vue';
 }
 
 .app-shell {
-    min-height: 100%;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: start;
     position: relative;
     color: var(--primary-color);
     background: var(--primary-color-dark);
