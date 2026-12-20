@@ -11,6 +11,7 @@
 </template>
 <style scoped>
 .wraper {
+    margin-top: 30vh;
     display: flex;
     flex-direction: column;
     background-color: var(--primary-color-03);
