@@ -57,4 +57,9 @@ function change(): void {
     display: flex;
     justify-content: space-between;
 }
+
+#next {
+    background-color: var(--yellow);
+    color: var(--primary-color-02-dark);
+}
 </style>
